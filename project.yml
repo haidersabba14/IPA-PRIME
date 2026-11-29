@@ -1,0 +1,20 @@
+name: IPAPrimeAdmin
+options:
+  bundleIdPrefix: com.haider
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  IPAPrimeAdmin:
+    type: application
+    platform: iOS
+    sources:
+      - path: IPAPrimeAdmin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.haider.ipaprime.admin
+        PRODUCT_NAME: IPA PRIME Admin
+        SWIFT_VERSION: 5.9
+        INFOPLIST_KEY_CFBundleDisplayName: IPA PRIME Admin
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
