@@ -39,8 +39,9 @@ export default {
       const description = String(form.get("description") || "").slice(0, 500);
       const file = form.get("file");
       if (!name || !file || typeof file.arrayBuffer !== "function" || !file.name?.toLowerCase().endsWith(".ipa")) return json({ error: "App name and .ipa file are required" }, 400);
-      const maxBytes = 500 * 1024 * 1024;
-      if (file.size > maxBytes) return json({ error: "IPA exceeds the 500 MB upload limit" }, 413);
+      // Keep this conservative for standard Worker request-body limits.
+      const maxBytes = 90 * 1024 * 1024;
+      if (file.size > maxBytes) return json({ error: "IPA exceeds the current 90 MB upload limit. Large-file direct-to-R2 uploads can be added next." }, 413);
       const id = crypto.randomUUID();
       const key = "apps/" + id + ".ipa";
       await env.APPS_BUCKET.put(key, await file.arrayBuffer(), {
@@ -69,7 +70,8 @@ export default {
       return json({ ok: true });
     }
 
-    return json({ error: "Not found" }, 404);
+    // Serve the static website for all non-API paths.
+    return env.ASSETS.fetch(request);
   }
 };
 
