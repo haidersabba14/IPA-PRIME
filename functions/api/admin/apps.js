@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env }) {
   if (file.size > 90 * 1024 * 1024) return json({ error: "IPA exceeds the current 90 MB upload limit" }, 413);
   const id = crypto.randomUUID();
   const key = "apps/" + id + ".ipa";
-  await env.APPS_BUCKET.put(key, await file.arrayBuffer(), {
+  await env.APPS_BUCKET.put(key, file.stream(), {
     httpMetadata: { contentType: "application/octet-stream" },
     customMetadata: { filename: file.name.slice(0, 180), uploadedAt: new Date().toISOString() }
   });
