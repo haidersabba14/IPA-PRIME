@@ -1,0 +1,15 @@
+name = "ipa-prime"
+main = "src/worker.js"
+compatibility_date = "2026-11-29"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[r2_buckets]]
+binding = "APPS_BUCKET"
+bucket_name = "ipa-prime-apps"
+
+[vars]
+APP_NAME = "IPA PRIME"
