@@ -12,7 +12,13 @@ export default {
     if (url.pathname === "/api/apps" && request.method === "GET") {
       const obj = await env.APPS_BUCKET.get(CATALOG_KEY);
       const data = obj ? await obj.json() : { apps: [] };
-      return json(data);
+      return json({ apps: (data.apps || []).filter(app => app.visible !== false) });
+    }
+
+    if (url.pathname === "/api/admin/apps" && request.method === "GET") {
+      if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN) return unauthorized();
+      const obj = await env.APPS_BUCKET.get(CATALOG_KEY);
+      return json(obj ? await obj.json() : { apps: [] });
     }
 
     if (url.pathname.startsWith("/download/") && request.method === "GET") {
@@ -37,6 +43,8 @@ export default {
       const version = String(form.get("version") || "1.0").slice(0, 30);
       const icon = String(form.get("icon") || "📱").slice(0, 8);
       const description = String(form.get("description") || "").slice(0, 500);
+      const installUrl = String(form.get("installUrl") || "").trim().slice(0, 1000);
+      if (installUrl && !/^https:\/\//i.test(installUrl)) return json({ error: "Install manifest URL must use HTTPS" }, 400);
       const file = form.get("file");
       if (!name || !file || typeof file.arrayBuffer !== "function" || !file.name?.toLowerCase().endsWith(".ipa")) return json({ error: "App name and .ipa file are required" }, 400);
       // Keep this conservative for standard Worker request-body limits.
@@ -50,10 +58,30 @@ export default {
       });
       const catalogObj = await env.APPS_BUCKET.get(CATALOG_KEY);
       const catalog = catalogObj ? await catalogObj.json() : { apps: [] };
-      const app = { id, name, category, version, icon, description, size: formatBytes(file.size), downloadUrl: "/download/" + key, createdAt: new Date().toISOString() };
+      const app = { id, name, category, version, icon, description, installUrl: installUrl || null, visible: true, size: formatBytes(file.size), downloadUrl: "/download/" + key, createdAt: new Date().toISOString() };
       catalog.apps = [app, ...(Array.isArray(catalog.apps) ? catalog.apps : [])];
       await env.APPS_BUCKET.put(CATALOG_KEY, JSON.stringify(catalog), { httpMetadata: { contentType: "application/json; charset=utf-8" } });
       return json({ ok: true, app }, 201);
+    }
+
+    if (url.pathname.startsWith("/api/admin/apps/") && request.method === "PATCH") {
+      if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN) return unauthorized();
+      const id = url.pathname.split("/").pop();
+      const updates = await request.json();
+      const obj = await env.APPS_BUCKET.get(CATALOG_KEY);
+      const catalog = obj ? await obj.json() : { apps: [] };
+      const app = (catalog.apps || []).find(x => x.id === id);
+      if (!app) return json({ error: "App not found" }, 404);
+      for (const key of ["name", "category", "version", "icon", "description"]) {
+        if (typeof updates[key] === "string") app[key] = updates[key].slice(0, key === "description" ? 500 : 100);
+      }
+      if (typeof updates.visible === "boolean") app.visible = updates.visible;
+      if (typeof updates.installUrl === "string") {
+        if (updates.installUrl && !/^https:\/\//i.test(updates.installUrl)) return json({ error: "Install manifest URL must use HTTPS" }, 400);
+        app.installUrl = updates.installUrl || null;
+      }
+      await env.APPS_BUCKET.put(CATALOG_KEY, JSON.stringify(catalog), { httpMetadata: { contentType: "application/json; charset=utf-8" } });
+      return json({ ok: true, app });
     }
 
     if (url.pathname.startsWith("/api/admin/apps/") && request.method === "DELETE") {
