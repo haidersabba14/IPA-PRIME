@@ -1,5 +1,9 @@
 # IPA PRIME
 
+Public website: https://ipa-prime.pages.dev
+
+Cloudflare Pages project: `ipa-prime` (GitHub-connected, production branch `main`).
+
 A black-and-white iOS app library with a private upload panel, Cloudflare Worker API, and Cloudflare R2 file storage.
 
 ## Features
