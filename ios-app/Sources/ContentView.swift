@@ -167,8 +167,8 @@ struct ContentView: View {
         defer { loading = false }
         do {
             let (data, _) = try await URLSession.shared.data(from: catalogURL)
-            let decoded = try JSONDecoder().decode([ReadyApp].self, from: data)
-            apps = decoded
+            let response = try JSONDecoder().decode(CatalogResponse.self, from: data)
+            apps = response.apps
         } catch {
             apps = []
         }
