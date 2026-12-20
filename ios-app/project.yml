@@ -12,16 +12,14 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Sources
+      - path: Sources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haidersabba.haideripa
+        PRODUCT_NAME: HAIDERIPA
         INFOPLIST_KEY_CFBundleDisplayName: HAIDER IPA
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         GENERATE_INFOPLIST_FILE: YES
         SUPPORTS_MACCATALYST: NO
-    info:
-      properties:
-        ITSAppUsesNonExemptEncryption: false
-        UILaunchScreen: {}
