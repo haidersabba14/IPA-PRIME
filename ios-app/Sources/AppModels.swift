@@ -21,3 +21,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 }
+
+struct CatalogResponse: Decodable {
+    let apps: [ReadyApp]
+}
