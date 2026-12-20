@@ -22,7 +22,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SUPPORTS_MACCATALYST: NO
     info:
-      path: Info.plist
       properties:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
