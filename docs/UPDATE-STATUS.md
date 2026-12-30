@@ -1,41 +1,69 @@
 # IPA PRIME — Update Status
 
-Updated in branch: mega-update-10000
+Updated branch: mega-update-10000  
+Production branch: main (not changed by this work)
 
 ## Implemented in source
-- [x] Preserved the existing repository and isolated changes from main.
-- [x] Updated web storefront to the IPA PRIME black/electric-blue identity.
-- [x] Added installable PWA manifest, app icon, and offline shell caching for the storefront and last successful public catalog response.
-- [x] Added browser search across app name, description, category, and version.
-- [x] Added category filters and sorting (newest, name, category).
-- [x] Added app detail dialog with metadata and available actions.
-- [x] Added browser favorites using local browser storage.
-- [x] Added admin upload form for IPA and app metadata.
-- [x] Added admin edit, hide/show, and delete controls using existing protected API endpoints.
-- [x] Kept admin token in the current page session only; it is not written to local storage.
-- [x] Rebuilt the iOS companion UI around the live catalog, search, categories, favorites, app details, download links, and refresh.
-- [x] Updated iOS API models for downloadUrl, installUrl, icon, and size.
-- [x] Kept the iOS GitHub Actions build configured to package an unsigned IPA.
-- [x] Updated README and roadmap to state that signing is outside IPA PRIME's scope; removed the superseded Free Apple ID signing specification.
+
+### Website and PWA
+- [x] Black/electric-blue responsive storefront.
+- [x] Search, category filters, sorting, app detail dialog, and app count.
+- [x] Browser favorites and recently opened history stored locally.
+- [x] Share and copy app download links.
+- [x] Automatic public catalog refresh every 30 seconds while the page is visible.
+- [x] Arabic/English language toggle with RTL/LTR layout.
+- [x] Opt-in browser alerts for newly published apps while the site is active and permission is granted. This is not background push delivery.
+- [x] PWA manifest, SVG app icon, service worker, offline shell, and cached last successful public catalog response.
+- [x] iPhone Safari Add to Home Screen guidance and supported-browser install prompt.
+
+### Admin and API
+- [x] Existing admin-token protection retained; token is held in the current page session only and is not persisted to local storage.
+- [x] IPA upload with metadata.
+- [x] Server checks for .ipa extension, ZIP file signature, supported category, HTTPS manifest URL, non-empty file, and 90 MB maximum.
+- [x] Metadata editing including name, category, version, icon, description, and optional manifest URL.
+- [x] Hide/show and delete app actions.
+- [x] Admin app-list filtering and catalog JSON export.
+- [x] Cleanup of the uploaded R2 object when catalog persistence fails.
+- [x] Additional validation for malformed JSON, empty app names, and unsupported categories.
+- [x] Security headers and Content Security Policy.
+
+### iOS companion
+- [x] SwiftUI live catalog client.
+- [x] Search, dynamic categories, favorites, recently opened history, app details, downloads, and refresh.
+- [x] Arabic/English toggle and RTL/LTR layout.
+- [x] GitHub Actions workflow configured to build and package an unsigned device IPA.
+
+### Tests and CI
+- [x] Node test suite for public catalog filtering, missing storage, admin authorization, invalid and valid IPA uploads, metadata updates, deletion, storefront JavaScript syntax, and PWA manifest.
+- [x] CI configured with an Ubuntu test job followed by a macOS unsigned iOS build job.
+- [x] Website JavaScript syntax checked successfully in the development workflow.
+- [x] Cloudflare Function source syntax checked successfully.
+- [x] The first automated run executed 9 tests: 8 passed and 1 failed because PATCH category validation was missing in that tested commit.
+- [x] The missing PATCH validation was added afterward; a direct handler check confirmed invalid category returns 400 and a valid metadata update returns 200.
+- [ ] A fresh full CI run after that fix is not yet confirmed.
 
 ## Explicit product scope
 - IPA PRIME does not sign IPA files.
 - No Apple ID, P12, provisioning-profile, certificate-vault, or signing-engine workflow is included.
-- Downloading an IPA does not bypass Apple's signing and installation requirements.
+- Downloading an IPA does not bypass Apple's signing, provisioning, compatibility, trust, or installation requirements.
 
-## Existing infrastructure (not re-certified by this update)
-- [ ] Cloudflare Pages deployment and R2 binding are live and working.
-- [ ] Admin upload/edit/hide/delete end-to-end against the production R2 bucket.
-- [ ] IPA download and optional manifest install on a real provisioned device.
-- [ ] GitHub Actions unsigned iOS build completes successfully.
-
-## Still planned / not implemented
-- [ ] User accounts, email login, recovery, roles, and per-user sessions.
-- [ ] Database-backed audit log and advanced admin dashboard.
-- [ ] Malware scanning, rate limiting, and comprehensive security tests.
-- [ ] Push notifications and device registration.
-- [ ] Full backup/restore, analytics, and release history.
+## Not implemented / planned
+- [ ] User registration/login, email verification, password recovery, roles, session management, and 2FA.
+- [ ] Database-backed audit logs and a multi-user admin dashboard.
+- [ ] Malware scanning and full archive/content inspection. ZIP signature validation is not malware detection.
+- [ ] Rate limiting and abuse monitoring.
+- [ ] True background push notifications and device registration.
+- [ ] Full backup/restore, analytics, reports, and release history.
 - [ ] Large-file multipart/direct-to-R2 uploads beyond the current 90 MB limit.
+- [ ] Durable concurrency control for simultaneous catalog writes.
+- [ ] Pagination and scalable server-side search.
+- [ ] Real-device testing across iPhone/iPad and desktop browsers.
 
-## Verification notes
-Source changes have been committed to the feature branch. A successful GitHub Actions build and live Cloudflare deployment have not yet been observed. Do not describe the project as production-ready until those checks pass.
+## External setup and release gates
+- Cloudflare Pages production deployment must be checked.
+- R2 binding APPS_BUCKET and Pages secret ADMIN_TOKEN must exist and be verified.
+- Production upload/edit/hide/delete/download flows must be tested against the real R2 bucket.
+- GitHub Actions must pass and publish the IPA-PRIME-unsigned artifact.
+- The iOS artifact is intentionally unsigned and is not directly installable without a separate Apple-compliant signing/distribution method.
+
+Do not call this production-ready until the fresh CI run, artifact inspection, Cloudflare deployment checks, and real-device checks pass.
