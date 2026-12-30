@@ -30,7 +30,8 @@ footer{margin-top:65px;border-top:1px solid #1e2c3d;padding:23px 0 34px;color:#7
 <footer class="wrap"><span>© <span id="year"></span> IPA PRIME</span><span>BLACK / ELECTRIC BLUE · MADE FOR iOS</span></footer>
 <script>
 "use strict";
-const $=id=>document.getElementById(id);let allApps=[],adminApps=[],activeCat="All",favoritesOnly=false,recentOnly=false,currentApp=null,installPrompt=null,currentLang=localStorage.getItem("ipa-prime-language")||"en";
+const $=id=>document.getElementById(id);let allApps=[],adminApps=[],activeCat="All",favoritesOnly=false,recentOnly=false,currentApp=null,installPrompt=null,currentLang="en";
+try{currentLang=localStorage.getItem("ipa-prime-language")||"en"}catch{}
 const safeText=v=>String(v??"");function esc(s){return safeText(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function getStore(k){try{return JSON.parse(localStorage.getItem("ipa-prime-"+k)||"[]")}catch{return[]}}
 function setStore(k,v){try{localStorage.setItem("ipa-prime-"+k,JSON.stringify(v))}catch{}}
