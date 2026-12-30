@@ -10,7 +10,7 @@ struct ReadyApp: Identifiable, Decodable {
 
     enum CodingKeys: String, CodingKey {
         case id, name, version, category, description
-        case manifestURL = "manifest_url"
+        case manifestURL = "installUrl"
     }
 }
 
