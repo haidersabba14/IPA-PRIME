@@ -51,6 +51,16 @@ Required configuration:
 3. Add ADMIN_TOKEN as a Pages Secret. Never commit it.
 4. Redeploy after changing bindings or secrets.
 
+## Local checks
+
+Run the automated API and storefront smoke tests with Node.js 20 or newer:
+
+```sh
+npm test
+```
+
+The GitHub Actions workflow runs these tests before the unsigned iOS build.
+
 ## API
 - GET /api/apps — public visible catalog.
 - GET /api/admin/apps — private complete catalog.
