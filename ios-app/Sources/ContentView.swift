@@ -4,16 +4,20 @@ struct ContentView: View {
     @State private var apps: [ReadyApp] = []
     @State private var searchText = ""
     @State private var selectedCategory = "All"
-    @State private var showFavorites = false\n    @State private var showRecent = false
+    @State private var showFavorites = false
+    @State private var showRecent = false
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var selectedApp: ReadyApp?
-    @AppStorage("ipaPrimeFavoriteIDs") private var favoriteIDsRaw = ""\n    @AppStorage("ipaPrimeRecentIDs") private var recentIDsRaw = ""
+    @AppStorage("ipaPrimeFavoriteIDs") private var favoriteIDsRaw = ""
+    @AppStorage("ipaPrimeRecentIDs") private var recentIDsRaw = ""
 
     private let electricBlue = Color(red: 0.15, green: 0.53, blue: 1.0)
     private let catalogURL = URL(string: "https://ipa-prime.pages.dev/api/apps")!
 
-    private var recentIDs: [String] { recentIDsRaw.split(separator: "|").map(String.init) }\n\n    private var favoriteIDs: Set<String> {
+    private var recentIDs: [String] { recentIDsRaw.split(separator: "|").map(String.init) }
+
+    private var favoriteIDs: Set<String> {
         Set(favoriteIDsRaw.split(separator: "|").map(String.init))
     }
 
@@ -173,18 +177,29 @@ struct ContentView: View {
         HStack {
             Button { showFavorites = false; showRecent = false; selectedCategory = "All" } label: {
                 Label("Library", systemImage: "square.grid.2x2.fill")
-                    .foregroundStyle(showFavorites ? .secondary : electricBlue)
+                    .foregroundStyle(showFavorites || showRecent ? .secondary : electricBlue)
             }
             Spacer()
             Button { showFavorites = true; showRecent = false; selectedCategory = "All" } label: {
                 Label("Favorites", systemImage: "heart.fill")
                     .foregroundColor(showFavorites ? electricBlue : Color.secondary)
             }
+            Spacer()
+            Button { showRecent = true; showFavorites = false; selectedCategory = "All" } label: {
+                Label("Recent", systemImage: "clock.arrow.circlepath")
+                    .foregroundStyle(showRecent ? electricBlue : .secondary)
+            }
         }.font(.caption.weight(.semibold)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 9)
             .background(.ultraThinMaterial)
     }
 
-    private func recordRecent(_ id: String) {\n        var ids = recentIDs.filter { $0 != id }\n        ids.insert(id, at: 0)\n        recentIDsRaw = ids.prefix(20).joined(separator: "|")\n    }\n\n    private func toggleFavorite(_ id: String) {
+    private func recordRecent(_ id: String) {
+        var ids = recentIDs.filter { $0 != id }
+        ids.insert(id, at: 0)
+        recentIDsRaw = ids.prefix(20).joined(separator: "|")
+    }
+
+    private func toggleFavorite(_ id: String) {
         var ids = favoriteIDs
         if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
         favoriteIDsRaw = ids.sorted().joined(separator: "|")
