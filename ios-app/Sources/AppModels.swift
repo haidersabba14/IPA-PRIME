@@ -6,20 +6,21 @@ struct ReadyApp: Identifiable, Decodable {
     let version: String
     let category: String
     let description: String
+    let icon: String?
+    let size: String?
+    private let downloadPath: String?
     let manifestURL: URL?
 
-    enum CodingKeys: String, CodingKey {
-        case id, name, version, category, description
-        case manifestURL = "manifest_url"
+    var downloadURL: URL? {
+        guard let downloadPath, !downloadPath.isEmpty else { return nil }
+        return URL(string: downloadPath, relativeTo: URL(string: "https://ipa-prime.pages.dev"))?.absoluteURL
     }
-}
 
-enum AppSection: String, CaseIterable, Identifiable {
-    case ready = "Ready Apps"
-    case signer = "IPA Signer"
-    case certificates = "Certificates"
-
-    var id: String { rawValue }
+    enum CodingKeys: String, CodingKey {
+        case id, name, version, category, description, icon, size
+        case downloadPath = "downloadUrl"
+        case manifestURL = "installUrl"
+    }
 }
 
 struct CatalogResponse: Decodable {

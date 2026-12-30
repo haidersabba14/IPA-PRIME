@@ -1,14 +1,33 @@
-name: HAIDER IPA iOS Build
+name: IPA PRIME CI and unsigned iOS build
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "ios-app/**"
+      - "functions/**"
+      - "public/**"
+      - "tests/**"
+      - "package.json"
       - ".github/workflows/ios-app.yml"
 
 jobs:
+  test:
+    name: API and storefront tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run tests
+        run: npm test
+
   build:
+    name: Build unsigned iOS IPA
+    needs: test
     runs-on: macos-15
     steps:
       - name: Checkout
@@ -24,7 +43,7 @@ jobs:
         working-directory: ios-app
         run: xcodegen generate
 
-      - name: Build for generic iOS device
+      - name: Build for generic iOS device without signing
         working-directory: ios-app
         run: |
           xcodebuild \
@@ -43,11 +62,11 @@ jobs:
           test -d "$APP_PATH"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload HAIDER-IPA-unsigned.ipa
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload IPA-PRIME-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HAIDER-IPA-unsigned
-          path: ios-app/HAIDER-IPA-unsigned.ipa
+          name: IPA-PRIME-unsigned
+          path: ios-app/IPA-PRIME-unsigned.ipa
           if-no-files-found: error

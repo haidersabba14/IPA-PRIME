@@ -1,51 +1,88 @@
 # IPA PRIME
 
-Public website: https://ipa-prime.pages.dev
+Public production site: https://ipa-prime.pages.dev  
+Development branch: mega-update-10000  
+Development pull request: https://github.com/haidersabba14/IPA-PRIME/pull/1
 
-A black-and-white iOS app library with a private management panel, Cloudflare Pages Functions API, and Cloudflare R2 file storage.
+IPA PRIME is an unsigned IPA catalog and download library. It contains a responsive website/PWA, a SwiftUI iOS companion, and a Cloudflare Pages Functions + R2 backend.
 
-## Features
-- Responsive public catalog with search and category filters.
-- Private admin upload endpoint for IPA files.
-- App metadata editing, hide/show, and deletion.
-- R2-backed IPA storage and JSON catalog.
-- Optional iOS Install action for an HTTPS manifest URL.
-- Designed to scale beyond 1,000 catalog entries; capacity depends on storage and bandwidth limits.
+## Website and PWA
+- Black and electric-blue responsive interface.
+- Arabic/English language switch with RTL/LTR layout.
+- Search across app name, description, category, and version.
+- Category filters and sorting.
+- App details, version, description, size, and download.
+- Favorites and recently opened apps stored locally on the device/browser.
+- Share and copy download links.
+- Automatic public catalog refresh every 30 seconds while the page is visible.
+- Optional browser notifications for new apps while the site is active and browser permission is granted. These are not background push notifications.
+- Installable PWA manifest, SVG icon, service worker, offline shell, and cached last successful catalog response.
+- iPhone Safari Add to Home Screen guidance.
 
-## Cloudflare Pages
-The repository is connected to the Cloudflare Pages project `ipa-prime`.
-- Production branch: `main`
+## Admin tools
+- Admin-token protected panel. The token is kept in the current page only and is not persisted in local storage.
+- Upload IPA files with app metadata.
+- Edit app name, category, version, icon, description, and optional HTTPS manifest URL.
+- Hide/show apps without deleting them.
+- Delete apps and their stored IPA object.
+- Filter the admin app list and export the catalog JSON as a backup.
+- Current upload limit: 90 MB.
+- Upload validation checks the .ipa extension, ZIP file signature, category, HTTPS manifest URL, and file size. ZIP signature validation is not malware scanning.
+
+## iOS companion
+- Native SwiftUI iPhone/iPad catalog client.
+- Live catalog, search, categories, favorites, recent history, app details, IPA download links, and refresh.
+- Arabic/English language switch with RTL/LTR layout.
+- GitHub Actions is configured to build and package an unsigned iOS device IPA as an artifact named IPA-PRIME-unsigned.
+
+## Backend
+- Cloudflare Pages Functions API.
+- R2-backed IPA object storage and JSON catalog.
+- Public catalog hides apps marked invisible.
+- Admin API protected by the ADMIN_TOKEN secret.
+- Security headers and Content Security Policy.
+- Automated Node tests for public/admin API behavior, uploads, metadata edits, deletion, storefront JavaScript syntax, and the PWA manifest.
+
+## Explicitly out of scope
+**IPA PRIME does not sign applications.** There is no P12 upload, certificate vault, Apple ID login, signing engine, signing queue, or signature bypass. The iOS build artifact is unsigned. Downloading an IPA does not make it directly installable; iOS still enforces Apple's signing, provisioning, compatibility, trust, and distribution requirements.
+
+## Cloudflare Pages setup
+- Production branch: main
 - Build command: none
-- Output directory: `public`
-- Functions: `functions/`
+- Output directory: public
+- Functions directory: functions/
 
-## Required setup to enable uploads
-1. Open Cloudflare Dashboard → R2 Object Storage and enable R2 for the account.
-2. Create a bucket named exactly `ipa-prime-apps`.
-3. In Cloudflare Pages → `ipa-prime` → Settings → Functions → R2 bucket bindings, add binding name `APPS_BUCKET` and select `ipa-prime-apps`.
-4. In Pages → Settings → Environment variables, add `ADMIN_TOKEN` as a **Secret** (not plain text). Use a long, unique random value. Never commit it to GitHub.
-5. Trigger a new Pages deployment after changing bindings/secrets.
+Required configuration:
+1. Create an R2 bucket named ipa-prime-apps.
+2. Bind it to Pages Functions as APPS_BUCKET.
+3. Add ADMIN_TOKEN as a Pages Secret. Never commit it.
+4. Redeploy after changing bindings or secrets.
 
-The API routes are:
-- `GET /api/apps` — public visible catalog.
-- `GET /api/admin/apps` — private complete catalog.
-- `POST /api/admin/apps` — upload an IPA and metadata.
-- `PATCH /api/admin/apps/:id` — edit metadata or visibility.
-- `DELETE /api/admin/apps/:id` — remove app and stored IPA.
-- `GET /download/apps/:id.ipa` — download an uploaded IPA.
+## Local checks
 
-## Admin panel
-Open the website, select **ADMIN**, enter the Worker/Pages secret value `ADMIN_TOKEN`, then use Upload App or Load Manage List. The token is only sent in authenticated API requests and is not stored in the public repository.
+Node.js 20 or newer:
 
-## Signing and distribution
-This repository does **not** contain a signing certificate, private key, provisioning profile, or signing password. Never commit P12 files, mobileprovision files, passwords, or signing keys to this public repository. Signing credentials must remain server-side in a separate secure signing workflow and only be used for apps you own or are authorized to sign and distribute.
+```sh
+npm test
+```
 
-An iOS Install action is shown only when you provide a valid HTTPS manifest URL. iOS installation remains subject to Apple's signing, provisioning, device, and distribution rules. Enterprise distribution is for eligible internal organizational use, not unrestricted public app distribution. For public releases, use an Apple-approved distribution route.
+CI is configured to run tests on Ubuntu before the macOS unsigned iOS build. The first observed CI run reported 8 passing tests and one failing metadata-validation test. The missing server-side PATCH category validation was then added and directly checked; a fresh full CI run after the fix is still pending.
 
-## Upload limit
-The current upload endpoint is configured for IPA files up to 90 MB. Larger files should use a multipart/direct-to-R2 upload flow.
+## API
+- GET /api/apps — public visible catalog.
+- GET /api/admin/apps — private complete catalog.
+- POST /api/admin/apps — upload an IPA and metadata.
+- PATCH /api/admin/apps/:id — edit metadata or visibility.
+- DELETE /api/admin/apps/:id — remove an app and its IPA.
+- GET /download/apps/:id.ipa — download an uploaded IPA.
 
-## Security
-- R2 objects are served through Pages Functions; do not enable public bucket listing.
-- Protect the admin token and rotate it if exposed.
-- Only upload apps you own or are authorized to distribute.
+## Planned, not yet implemented
+- User accounts, email verification/recovery, roles, sessions, and 2FA.
+- Database-backed audit logs and multi-user admin permissions.
+- Malware scanning, rate limiting, and abuse monitoring.
+- True background push notifications and device registration.
+- Full backup/restore, analytics, reports, and release history.
+- Multipart/direct-to-R2 uploads, pagination, scalable search, and durable concurrent catalog updates.
+- Production deployment checks and real-device compatibility testing.
+
+Only upload apps you own or are authorized to distribute. Never store Apple Account credentials, private keys, P12 files, or production secrets in this repository.

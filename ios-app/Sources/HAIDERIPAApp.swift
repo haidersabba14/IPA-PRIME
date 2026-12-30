@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct HAIDERIPAApp: App {
+struct IPAPrimeApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
