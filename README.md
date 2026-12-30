@@ -12,6 +12,7 @@ IPA PRIME is an unsigned IPA catalog and download library. It includes a respons
 - App detail sheet with version, description, size, and download.
 - Favorites stored locally in the browser.
 - Responsive black and electric-blue design.
+- Installable PWA manifest, app icon, and offline storefront shell.
 - Admin token login for the current browser session.
 - Upload IPA files with app metadata.
 - Edit app name, version, category, and description.
