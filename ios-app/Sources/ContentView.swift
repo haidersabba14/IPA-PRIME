@@ -4,16 +4,16 @@ struct ContentView: View {
     @State private var apps: [ReadyApp] = []
     @State private var searchText = ""
     @State private var selectedCategory = "All"
-    @State private var showFavorites = false
+    @State private var showFavorites = false\n    @State private var showRecent = false
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var selectedApp: ReadyApp?
-    @AppStorage("ipaPrimeFavoriteIDs") private var favoriteIDsRaw = ""
+    @AppStorage("ipaPrimeFavoriteIDs") private var favoriteIDsRaw = ""\n    @AppStorage("ipaPrimeRecentIDs") private var recentIDsRaw = ""
 
     private let electricBlue = Color(red: 0.15, green: 0.53, blue: 1.0)
     private let catalogURL = URL(string: "https://ipa-prime.pages.dev/api/apps")!
 
-    private var favoriteIDs: Set<String> {
+    private var recentIDs: [String] { recentIDsRaw.split(separator: "|").map(String.init) }\n\n    private var favoriteIDs: Set<String> {
         Set(favoriteIDsRaw.split(separator: "|").map(String.init))
     }
 
@@ -41,7 +41,7 @@ struct ContentView: View {
                 searchBar
                 categoryPicker
                 HStack {
-                    Text(showFavorites ? "YOUR FAVORITES" : "APP LIBRARY")
+                    Text(showFavorites ? "YOUR FAVORITES" : showRecent ? "RECENTLY OPENED" : "APP LIBRARY")
                         .font(.caption.weight(.bold)).tracking(1.5).foregroundStyle(.secondary)
                     Spacer()
                     Text("\(visibleApps.count) APPS").font(.caption2.monospaced()).foregroundStyle(.secondary)
@@ -153,7 +153,7 @@ struct ContentView: View {
         }
         .padding(12).background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.07), lineWidth: 1))
-        .contentShape(Rectangle()).onTapGesture { selectedApp = app }
+        .contentShape(Rectangle()).onTapGesture { recordRecent(app.id); selectedApp = app }
     }
 
     private var emptyState: some View {
@@ -171,20 +171,20 @@ struct ContentView: View {
 
     private var bottomBar: some View {
         HStack {
-            Button { showFavorites = false; selectedCategory = "All" } label: {
+            Button { showFavorites = false; showRecent = false; selectedCategory = "All" } label: {
                 Label("Library", systemImage: "square.grid.2x2.fill")
                     .foregroundStyle(showFavorites ? .secondary : electricBlue)
             }
             Spacer()
-            Button { showFavorites = true; selectedCategory = "All" } label: {
+            Button { showFavorites = true; showRecent = false; selectedCategory = "All" } label: {
                 Label("Favorites", systemImage: "heart.fill")
                     .foregroundColor(showFavorites ? electricBlue : Color.secondary)
             }
-        }.font(.caption.weight(.semibold)).padding(.horizontal, 35).padding(.top, 12).padding(.bottom, 9)
+        }.font(.caption.weight(.semibold)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 9)
             .background(.ultraThinMaterial)
     }
 
-    private func toggleFavorite(_ id: String) {
+    private func recordRecent(_ id: String) {\n        var ids = recentIDs.filter { $0 != id }\n        ids.insert(id, at: 0)\n        recentIDsRaw = ids.prefix(20).joined(separator: "|")\n    }\n\n    private func toggleFavorite(_ id: String) {
         var ids = favoriteIDs
         if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
         favoriteIDsRaw = ids.sorted().joined(separator: "|")
