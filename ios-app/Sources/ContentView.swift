@@ -178,7 +178,7 @@ struct ContentView: View {
             Spacer()
             Button { showFavorites = true; selectedCategory = "All" } label: {
                 Label("Favorites", systemImage: "heart.fill")
-                    .foregroundStyle(showFavorites ? electricBlue : .secondary)
+                    .foregroundColor(showFavorites ? electricBlue : Color.secondary)
             }
         }.font(.caption.weight(.semibold)).padding(.horizontal, 35).padding(.top, 12).padding(.bottom, 9)
             .background(.ultraThinMaterial)
