@@ -11,7 +11,6 @@ This roadmap preserves the current Cloudflare Pages, Pages Functions, R2 catalog
 - Never commit P12 files, private keys, provisioning profiles, passwords, admin tokens, or production secrets.
 - Do not expose certificate material to browser JavaScript, public logs, or ordinary administrators.
 - Require authorization and audit records for privileged operations.
-- Use real signing tools in a protected signing environment; do not simulate signing.
 - Respect Apple's signing, provisioning, device eligibility, and distribution requirements.
 - Mark a capability complete only after automated or documented manual tests pass.
 
@@ -22,7 +21,7 @@ This roadmap preserves the current Cloudflare Pages, Pages Functions, R2 catalog
 - Admin-token protected upload, metadata patch, hide/show, and delete endpoints.
 - Search and category filtering in the storefront.
 - Optional HTTPS manifest install link.
-- iOS SwiftUI catalog/signing-file selection client foundation.
+- iOS SwiftUI app-library client.
 - Separate iOS admin companion foundation.
 
 ## Implemented in this update branch
@@ -51,22 +50,9 @@ This roadmap preserves the current Cloudflare Pages, Pages Functions, R2 catalog
 - User profiles, favorites, notifications, download history, and support requests.
 - Admin dashboard for users, applications, content, system status, and reports.
 
-### Phase C — Certificate vault
-- Server-side certificate metadata records and assignment policy.
-- Encrypted secret storage using a managed secret service or envelope encryption with keys outside the repository.
-- P12 parsing and validation in an isolated trusted environment.
-- Expiration tracking and revocation checks where supported.
-- No private key or password display in UI/logs.
-- User consent and clear ownership/authorization controls.
-
-### Phase D — Genuine IPA inspection and signing
-- Isolated signing worker on a supported macOS environment with approved tooling.
-- IPA archive inspection: bundle ID, display name, version, icon, size, entitlements, embedded profile.
-- Certificate/profile matching and entitlement compatibility checks.
-- Queue, progress, structured logs, cancellation, and cleanup.
-- Signature verification after signing and downloadable signed artifact.
-- Batch signing only after single-job integrity and resource controls pass.
-- Local signing remains constrained by iOS platform limitations; selecting files inside a regular iOS app does not itself provide a signing engine.
+### Phase C — Excluded from IPA PRIME
+- IPA signing, certificate storage, P12 upload, Apple ID authentication, provisioning-profile management, and signing queues are intentionally out of scope.
+- IPA PRIME remains an unsigned catalog and download library. Users must use an independent, Apple-compliant installation and signing route when one is required.
 
 ### Phase E — Device and distribution management
 - Device registration only after explicit consent and only through supported Apple workflows.
@@ -102,10 +88,10 @@ A phase may be called complete only after:
 
 ## Known blockers and external setup
 - Cloudflare R2 bucket binding `APPS_BUCKET` and Pages secret `ADMIN_TOKEN` must exist in the deployment environment.
-- No signing certificate, provisioning profile, or macOS signing runner is configured in this repository.
+- The repository intentionally contains no signing identity, provisioning profile, or signing runner.
 - A genuine cloud signing service requires a protected macOS signing environment and carefully scoped credentials.
 - Email authentication, push notifications, malware scanning, and managed key storage require provider selection/configuration.
-- GitHub Actions can compile-check the iOS app, but an installable device IPA requires a valid Apple signing identity and provisioning profile.
+- GitHub Actions builds and packages the iOS companion as an unsigned IPA.
 
 ## Current verification status
 No end-to-end deployment or signing test is claimed by this document. The current branch's CI build and subsequent functional/security tests must be reviewed before release.
