@@ -55,7 +55,7 @@ IPA PRIME is an unsigned IPA catalog and download library. It contains a respons
 Required configuration:
 1. Create an R2 bucket named ipa-prime-apps.
 2. Bind it to Pages Functions as APPS_BUCKET.
-3. Add ADMIN_PASSWORD as a Pages Secret with the value you chose (h67). Never commit it.
+3. Add ADMIN_PASSWORD as a Pages Secret with the password you choose. Never commit it.
 4. Redeploy after changing bindings or secrets.
 
 ## Local checks
