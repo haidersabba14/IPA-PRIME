@@ -69,6 +69,15 @@ function applyLanguage(){
  $("admin").querySelector("p").textContent=ar?"ارفع وأدر ملفات IPA المصرح لك بنشرها. يبقى رمز الإدارة في علامة التبويب الحالية ولا يُحفظ في المستودع.":"Upload and manage your authorized IPA collection. The admin token stays in this browser tab and is never stored in the public repository.";
  $("uploadBtn").textContent=ar?"رفع التطبيق":"UPLOAD APP";$("refreshBtn").textContent=ar?"تحديث المكتبة":"REFRESH LIBRARY";$("manageBtn").textContent=ar?"إدارة التطبيقات":"MANAGE APPS";$("exportBtn").textContent=ar?"تصدير نسخة":"EXPORT CATALOG";
  $("about").querySelector("b").textContent=ar?"حول IPA PRIME":"About IPA PRIME";
+ const labelMap={"ADMIN TOKEN":"رمز الإدارة","APP NAME":"اسم التطبيق","CATEGORY":"التصنيف","VERSION":"الإصدار","ICON EMOJI":"رمز التطبيق","DESCRIPTION":"الوصف","IPA FILE":"ملف IPA","INSTALL MANIFEST URL (OPTIONAL · HTTPS)":"رابط ملف التثبيت (اختياري · HTTPS)"};
+ document.querySelectorAll(".field label").forEach(el=>{const en=el.dataset.en||el.textContent.trim();el.dataset.en=en;el.textContent=ar?(labelMap[en]||en):en});
+ const placeholders={token:["Cloudflare ADMIN_TOKEN","رمز الإدارة"],appName:["Application name","اسم التطبيق"],version:["1.0.0","1.0.0"],icon:["📱","📱"],description:["Describe the app…","اكتب وصف التطبيق…"],ipa:["",""],installUrl:["https://your-domain.com/app/manifest.plist","https://example.com/app/manifest.plist"],manageSearch:["Filter admin list…","ابحث في قائمة الإدارة…"]};
+ Object.entries(placeholders).forEach(([id,values])=>{if($(id))$(id).placeholder=ar?values[1]:values[0]});
+ const categoryNames={"Social":"اجتماعي","Games":"ألعاب","Utilities":"أدوات","Customization":"تخصيص","Productivity":"إنتاجية","Education":"تعليم","Other":"أخرى"};
+ $("category").querySelectorAll("option").forEach(o=>{const en=o.dataset.en||o.textContent;o.dataset.en=en;o.textContent=ar?(categoryNames[en]||en):en});
+ $("token").setAttribute("aria-label",ar?"رمز الإدارة":"Admin token");
+ $("about").querySelector("p").textContent=ar?"IPA PRIME مكتبة لملفات التطبيقات. تنزيل IPA لا يلغي متطلبات توقيع Apple أو التوافق أو الثقة أو التوزيع. ارفع ووزّع فقط التطبيقات التي تملكها أو لديك تصريح بنشرها.":"IPA PRIME is an app catalog and file library. Downloading an IPA does not remove Apple's signing, provisioning, compatibility or trust requirements. Only upload and distribute apps you own or are authorized to share.";
+
 }
 $("langToggle").onclick=()=>{currentLang=currentLang==="en"?"ar":"en";rawSet("ipa-prime-language",currentLang);applyLanguage();render()};
 applyLanguage();
