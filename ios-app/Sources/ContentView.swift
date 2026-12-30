@@ -192,7 +192,7 @@ struct ContentView: View {
         HStack {
             Button { showFavorites = false; showRecent = false; selectedCategory = "All" } label: {
                 Label(isArabic ? "المكتبة" : "Library", systemImage: "square.grid.2x2.fill")
-                    .foregroundStyle(showFavorites || showRecent ? .secondary : electricBlue)
+                    .foregroundColor(showFavorites || showRecent ? Color.secondary : electricBlue)
             }
             Spacer()
             Button { showFavorites = true; showRecent = false; selectedCategory = "All" } label: {
@@ -202,7 +202,7 @@ struct ContentView: View {
             Spacer()
             Button { showRecent = true; showFavorites = false; selectedCategory = "All" } label: {
                 Label(isArabic ? "الأخيرة" : "Recent", systemImage: "clock.arrow.circlepath")
-                    .foregroundStyle(showRecent ? electricBlue : .secondary)
+                    .foregroundColor(showRecent ? electricBlue : Color.secondary)
             }
         }.font(.caption.weight(.semibold)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 9)
             .background(.ultraThinMaterial)
