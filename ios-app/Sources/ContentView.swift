@@ -11,6 +11,9 @@ struct ContentView: View {
     @State private var selectedApp: ReadyApp?
     @AppStorage("ipaPrimeFavoriteIDs") private var favoriteIDsRaw = ""
     @AppStorage("ipaPrimeRecentIDs") private var recentIDsRaw = ""
+    @AppStorage("ipaPrimeLanguage") private var language = "en"
+
+    private var isArabic: Bool { language == "ar" }
 
     private let electricBlue = Color(red: 0.15, green: 0.53, blue: 1.0)
     private let catalogURL = URL(string: "https://ipa-prime.pages.dev/api/apps")!
@@ -46,14 +49,14 @@ struct ContentView: View {
                 searchBar
                 categoryPicker
                 HStack {
-                    Text(showFavorites ? "YOUR FAVORITES" : showRecent ? "RECENTLY OPENED" : "APP LIBRARY")
+                    Text(showFavorites ? (isArabic ? "المفضلة" : "YOUR FAVORITES") : showRecent ? (isArabic ? "شوهدت مؤخراً" : "RECENTLY OPENED") : (isArabic ? "مكتبة التطبيقات" : "APP LIBRARY"))
                         .font(.caption.weight(.bold)).tracking(1.5).foregroundStyle(.secondary)
                     Spacer()
-                    Text("\(visibleApps.count) APPS").font(.caption2.monospaced()).foregroundStyle(.secondary)
+                    Text(isArabic ? "\(visibleApps.count) تطبيق" : "\(visibleApps.count) APPS").font(.caption2.monospaced()).foregroundStyle(.secondary)
                 }.padding(.horizontal, 18).padding(.vertical, 12)
                 if isLoading && apps.isEmpty {
                     Spacer()
-                    ProgressView("Loading IPA PRIME…").tint(electricBlue)
+                    ProgressView(isArabic ? "جارٍ تحميل IPA PRIME…" : "Loading IPA PRIME…").tint(electricBlue)
                     Spacer()
                 } else if visibleApps.isEmpty {
                     Spacer()
@@ -73,9 +76,10 @@ struct ContentView: View {
             }
         }
         .tint(electricBlue)
+        .environment(\.layoutDirection, isArabic ? .rightToLeft : .leftToRight)
         .task { await loadApps() }
         .sheet(item: $selectedApp) { app in
-            AppDetailView(app: app, isFavorite: favoriteIDs.contains(app.id), onFavorite: { toggleFavorite(app.id) })
+            AppDetailView(app: app, isFavorite: favoriteIDs.contains(app.id), isArabic: isArabic, onFavorite: { toggleFavorite(app.id) })
                 .presentationDetents([.medium, .large])
                 .preferredColorScheme(.dark)
         }
@@ -93,7 +97,7 @@ struct ContentView: View {
             }.frame(width: 42, height: 42)
             VStack(alignment: .leading, spacing: 1) {
                 Text("IPA PRIME").font(.system(size: 22, weight: .black, design: .rounded)).tracking(1)
-                Text("YOUR iOS APP LIBRARY").font(.system(size: 9, weight: .bold)).tracking(2).foregroundStyle(.secondary)
+                Text(isArabic ? "مكتبة تطبيقات iOS" : "YOUR iOS APP LIBRARY").font(.system(size: 9, weight: .bold)).tracking(2).foregroundStyle(.secondary)
             }
             Spacer()
             Button { Task { await loadApps() } } label: {
@@ -106,7 +110,7 @@ struct ContentView: View {
     private var searchBar: some View {
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search apps and tools", text: $searchText)
+            TextField(isArabic ? "ابحث عن التطبيقات والأدوات" : "Search apps and tools", text: $searchText)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
             if !searchText.isEmpty {
                 Button { searchText = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
@@ -121,7 +125,7 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 ForEach(categories, id: \.self) { category in
                     Button { selectedCategory = category } label: {
-                        Text(category).font(.caption.weight(.semibold))
+                        Text(categoryLabel(category)).font(.caption.weight(.semibold))
                             .padding(.horizontal, 13).padding(.vertical, 8)
                             .background(selectedCategory == category ? electricBlue : Color.white.opacity(0.06), in: Capsule())
                             .foregroundStyle(selectedCategory == category ? .white : .secondary)
@@ -129,6 +133,12 @@ struct ContentView: View {
                 }
             }.padding(.horizontal, 14)
         }.padding(.top, 13)
+    }
+
+    private func categoryLabel(_ category: String) -> String {
+        guard isArabic else { return category }
+        let labels = ["All": "الكل", "Social": "اجتماعي", "Games": "ألعاب", "Utilities": "أدوات", "Customization": "تخصيص", "Productivity": "إنتاجية", "Education": "تعليم", "Other": "أخرى"]
+        return labels[category] ?? category
     }
 
     private func appRow(_ app: ReadyApp) -> some View {
@@ -165,11 +175,11 @@ struct ContentView: View {
         VStack(spacing: 10) {
             Image(systemName: showFavorites ? "heart" : showRecent ? "clock.arrow.circlepath" : "square.grid.2x2")
                 .font(.system(size: 36)).foregroundStyle(electricBlue)
-            Text(showFavorites ? "No favorites yet" : showRecent ? "No recent apps" : "Your library is empty")
+            Text(showFavorites ? (isArabic ? "لا توجد مفضلة بعد" : "No favorites yet") : showRecent ? (isArabic ? "لا توجد تطبيقات حديثة" : "No recent apps") : (isArabic ? "المكتبة فارغة" : "Your library is empty"))
                 .font(.headline)
-            Text(showFavorites ? "Tap the heart on an app to save it here." : showRecent ? "Apps you open will appear here." : "Apps published by the administrator will appear here.")
+            Text(showFavorites ? (isArabic ? "اضغط القلب لحفظ التطبيق هنا." : "Tap the heart on an app to save it here.") : showRecent ? (isArabic ? "التطبيقات التي تفتحها ستظهر هنا." : "Apps you open will appear here.") : (isArabic ? "التطبيقات التي ينشرها المدير ستظهر هنا." : "Apps published by the administrator will appear here."))
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button("Refresh library") { Task { await loadApps() } }
+            Button(isArabic ? "تحديث المكتبة" : "Refresh library") { Task { await loadApps() } }
                 .buttonStyle(.borderedProminent).padding(.top, 5)
         }.padding(28)
     }
@@ -177,17 +187,17 @@ struct ContentView: View {
     private var bottomBar: some View {
         HStack {
             Button { showFavorites = false; showRecent = false; selectedCategory = "All" } label: {
-                Label("Library", systemImage: "square.grid.2x2.fill")
+                Label(isArabic ? "المكتبة" : "Library", systemImage: "square.grid.2x2.fill")
                     .foregroundStyle(showFavorites || showRecent ? .secondary : electricBlue)
             }
             Spacer()
             Button { showFavorites = true; showRecent = false; selectedCategory = "All" } label: {
-                Label("Favorites", systemImage: "heart.fill")
+                Label(isArabic ? "المفضلة" : "Favorites", systemImage: "heart.fill")
                     .foregroundColor(showFavorites ? electricBlue : Color.secondary)
             }
             Spacer()
             Button { showRecent = true; showFavorites = false; selectedCategory = "All" } label: {
-                Label("Recent", systemImage: "clock.arrow.circlepath")
+                Label(isArabic ? "الأخيرة" : "Recent", systemImage: "clock.arrow.circlepath")
                     .foregroundStyle(showRecent ? electricBlue : .secondary)
             }
         }.font(.caption.weight(.semibold)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 9)
@@ -226,6 +236,7 @@ struct ContentView: View {
 private struct AppDetailView: View {
     let app: ReadyApp
     let isFavorite: Bool
+    let isArabic: Bool
     let onFavorite: () -> Void
 
     var body: some View {
@@ -243,18 +254,18 @@ private struct AppDetailView: View {
             HStack {
                 if let url = app.downloadURL {
                     Link(destination: url) {
-                        Label("Download IPA", systemImage: "arrow.down.circle.fill")
+                        Label(isArabic ? "تحميل IPA" : "Download IPA", systemImage: "arrow.down.circle.fill")
                             .frame(maxWidth: .infinity).padding(12)
                     }.buttonStyle(.borderedProminent)
                 }
                 Button(action: onFavorite) {
-                    Label(isFavorite ? "Saved" : "Favorite", systemImage: isFavorite ? "heart.fill" : "heart")
+                    Label(isFavorite ? (isArabic ? "محفوظ" : "Saved") : (isArabic ? "المفضلة" : "Favorite"), systemImage: isFavorite ? "heart.fill" : "heart")
                         .padding(12)
                 }.buttonStyle(.bordered)
             }
             if let manifest = app.manifestURL {
                 Link(destination: URL(string: "itms-services://?action=download-manifest&url=\(manifest.absoluteString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
-                    Label("Install signed app", systemImage: "iphone")
+                    Label(isArabic ? "تثبيت تطبيق موقّع" : "Install signed app", systemImage: "iphone")
                 }.font(.caption.weight(.semibold))
             }
             Text("Downloading an IPA does not bypass Apple's signing or installation requirements.")
