@@ -100,6 +100,10 @@ struct ContentView: View {
                 Text(isArabic ? "مكتبة تطبيقات iOS" : "YOUR iOS APP LIBRARY").font(.system(size: 9, weight: .bold)).tracking(2).foregroundStyle(.secondary)
             }
             Spacer()
+            Button { language = isArabic ? "en" : "ar" } label: {
+                Text(isArabic ? "EN" : "عربي").font(.caption.bold()).padding(9)
+                    .background(Color.white.opacity(0.07), in: Capsule())
+            }
             Button { Task { await loadApps() } } label: {
                 Image(systemName: "arrow.clockwise").font(.headline).padding(10)
                     .background(Color.white.opacity(0.07), in: Circle())
