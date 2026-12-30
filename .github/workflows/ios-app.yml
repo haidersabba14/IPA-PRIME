@@ -1,23 +1,37 @@
-name: IPA PRIME iOS Build
+name: IPA PRIME CI and unsigned iOS build
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "ios-app/**"
+      - "functions/**"
+      - "public/**"
+      - "tests/**"
+      - "package.json"
       - ".github/workflows/ios-app.yml"
 
 jobs:
+  test:
+    name: API and storefront tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run tests
+        run: npm test
+
   build:
+    name: Build unsigned iOS IPA
+    needs: test
     runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Run API and storefront tests
-        run: |
-          node --version
-          npm test
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
@@ -29,7 +43,7 @@ jobs:
         working-directory: ios-app
         run: xcodegen generate
 
-      - name: Build for generic iOS device
+      - name: Build for generic iOS device without signing
         working-directory: ios-app
         run: |
           xcodebuild \
