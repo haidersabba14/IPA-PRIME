@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18"><meta name="description" content="IPA PRIME — discover and manage your iOS app library.">
+<meta name="theme-color" content="#080d18"><meta name="description" content="IPA PRIME — discover and manage your iOS app library."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>IPA PRIME — iOS App Library</title>
 <style>
 :root{color-scheme:dark;--bg:#070b12;--panel:#101722;--panel2:#141f2d;--line:#26364a;--muted:#8b9bb0;--white:#f4f8ff;--blue:#268bff;--cyan:#5bc7ff;--glow:rgba(38,139,255,.2)}
@@ -54,5 +54,6 @@ $("manageBtn").onclick=loadAdmin;
 $("manageList").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.edit||b.dataset.hide||b.dataset.delete,app=adminApps.find(x=>x.id===id);try{if(b.dataset.hide){await adminRequest("/api/admin/apps/"+encodeURIComponent(id),{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({visible:app.visible===false})})}else if(b.dataset.delete){if(!confirm("Delete this app and its stored IPA?"))return;await adminRequest("/api/admin/apps/"+encodeURIComponent(id),{method:"DELETE"})}else if(b.dataset.edit){const name=prompt("App name",app.name||"");if(name===null)return;const version=prompt("Version",app.version||"1.0");if(version===null)return;const description=prompt("Description",app.description||"");if(description===null)return;const category=prompt("Category",app.category||"Other");if(category===null)return;await adminRequest("/api/admin/apps/"+encodeURIComponent(id),{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({name,version,description,category})})}await load();await loadAdmin()}catch(err){$("adminStatus").textContent=err.message}});
 $("uploadBtn").onclick=async()=>{const file=$("ipa").files[0];if(!$("token").value.trim()||!file||!file.name.toLowerCase().endsWith(".ipa")||!$("appName").value.trim()){$("adminStatus").textContent="Enter token, app name and a valid IPA file.";return}const fd=new FormData();for(const [id,key] of [["appName","name"],["category","category"],["version","version"],["icon","icon"],["description","description"],["installUrl","installUrl"]])fd.append(key,$(id).value);fd.append("file",file);$("uploadBtn").disabled=true;$("adminStatus").textContent="Uploading "+file.name+"…";try{const r=await fetch("/api/admin/apps",{method:"POST",headers:{Authorization:"Bearer "+$("token").value.trim()},body:fd});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"Upload failed ("+r.status+")");$("adminStatus").textContent="App uploaded successfully."; $("ipa").value="";$("appName").value="";$("description").value="";$("installUrl").value="";await load();await loadAdmin()}catch(e){$("adminStatus").textContent=e.message}finally{$("uploadBtn").disabled=false}};
 load();
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 </script>
 </body></html>
