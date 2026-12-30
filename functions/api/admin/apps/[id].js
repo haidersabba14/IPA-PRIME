@@ -1,7 +1,7 @@
 const KEY = "catalog/apps.json";
 const json = (data, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 function authorized(request, env) {
-  return !!env.ADMIN_TOKEN && request.headers.get("authorization") === "Bearer " + env.ADMIN_TOKEN;
+  return !!env.ADMIN_PASSWORD && request.headers.get("x-admin-password") === env.ADMIN_PASSWORD;
 }
 async function getCatalog(env) {
   const obj = await env.APPS_BUCKET.get(KEY);
