@@ -1,31 +1,36 @@
 # IPA PRIME for iOS
 
-Native SwiftUI iPhone and iPad app foundation. The interface includes:
-- Ready Apps catalog connected to the existing IPA-PRIME catalog API.
-- Search and manifest-based iOS installation action.
-- IPA, P12, and provisioning profile file selection.
-- Certificate area and security notices.
-- Black and electric blue appearance.
+Native SwiftUI iPhone and iPad catalog client.
 
-## Build
+## Features
+- Live public catalog from the IPA PRIME API.
+- Search across app names, descriptions, and categories.
+- Dynamic category filters.
+- App details with version and file size.
+- Download links for catalog IPA files.
+- Favorites stored locally on the device.
+- Recently opened apps stored locally on the device.
+- Pull-to-refresh and manual refresh.
+- Optional HTTPS manifest installation link for already-signed apps.
+- Black and electric-blue appearance.
 
-Requirements: macOS, Xcode 15+, and XcodeGen.
+## Build an unsigned IPA
+
+The GitHub Actions workflow builds for a generic iOS device with code signing disabled, packages the app bundle into an IPA archive, and uploads it as an Actions artifact named IPA-PRIME-unsigned.
+
+Local build requirements: macOS, Xcode 15+, and XcodeGen.
 
 ```sh
 cd ios-app
 brew install xcodegen
 xcodegen generate
-open HAIDERIPA.xcodeproj
+xcodebuild -project HAIDERIPA.xcodeproj -scheme HAIDERIPA -destination "generic/platform=iOS" -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
-The GitHub Actions workflow builds the iOS Simulator target for compile validation. It does **not** produce an installable device IPA.
+## Explicit product boundary
 
-## Signing limitations
+IPA PRIME does **not** sign applications. There is no P12 selection, certificate vault, Apple ID login, provisioning-profile manager, signing queue, or signature bypass in the product. The companion app itself is packaged unsigned.
 
-Selecting a P12 and provisioning profile inside an iOS app does not grant the app permission to sign arbitrary applications or install other apps silently. The current app is a UI/client foundation only. A separate trusted signing service or a Mac-based signing workflow is required to sign IPAs. Configure credentials only as protected GitHub Actions secrets or in a properly secured signing service; never commit P12 files, private keys, provisioning profiles, or passwords.
+An unsigned IPA cannot be installed directly as a normal iOS app. iOS still enforces Apple's signing, provisioning, trust, and distribution requirements. The optional manifest link is only a hand-off for apps that are already correctly signed and provisioned.
 
-For OTA installation, the IPA must already be correctly signed and provisioned for the target distribution method. The manifest must use valid HTTPS URLs and match the app metadata. iOS still enforces Apple's distribution and device eligibility rules.
-
-## Catalog
-
-The app reads `https://ipa-prime.pages.dev/api/apps`, which returns an object containing an `apps` array. The catalog only shows apps that the server exposes. It does not fabricate demo apps or promise that unsigned files can be installed.
+The app reads https://ipa-prime.pages.dev/api/apps, which returns an object containing an apps array. No demo apps are fabricated when the API is unavailable.
