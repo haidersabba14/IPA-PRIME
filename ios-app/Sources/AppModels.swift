@@ -6,20 +6,16 @@ struct ReadyApp: Identifiable, Decodable {
     let version: String
     let category: String
     let description: String
+    let icon: String?
+    let size: String?
+    let downloadURL: URL?
     let manifestURL: URL?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, version, category, description
+        case id, name, version, category, description, icon, size
+        case downloadURL = "downloadUrl"
         case manifestURL = "installUrl"
     }
-}
-
-enum AppSection: String, CaseIterable, Identifiable {
-    case ready = "Ready Apps"
-    case signer = "IPA Signer"
-    case certificates = "Certificates"
-
-    var id: String { rawValue }
 }
 
 struct CatalogResponse: Decodable {
