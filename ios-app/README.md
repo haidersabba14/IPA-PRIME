@@ -27,6 +27,8 @@ xcodegen generate
 xcodebuild -project HAIDERIPA.xcodeproj -scheme HAIDERIPA -destination "generic/platform=iOS" -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
+The automated workflow first runs the repository API and storefront tests on Ubuntu, then builds the unsigned iOS IPA on macOS. The IPA is published as the GitHub Actions artifact IPA-PRIME-unsigned when the build succeeds.
+
 ## Explicit product boundary
 
 IPA PRIME does **not** sign applications. There is no P12 selection, certificate vault, Apple ID login, provisioning-profile manager, signing queue, or signature bypass in the product. The companion app itself is packaged unsigned.
