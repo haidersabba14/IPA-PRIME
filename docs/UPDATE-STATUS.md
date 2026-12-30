@@ -3,14 +3,21 @@
 Updated in branch: `mega-update-10000`
 
 ## Completed in source
-- [x] Confirmed the existing repository and preserved the main branch.
-- [x] Created an isolated update branch.
-- [x] Changed iOS app visible branding to IPA PRIME.
-- [x] Applied electric-blue accents to the iOS client.
-- [x] Fixed the catalog model's install URL key to match the existing API response (`installUrl`).
-- [x] Updated iOS display-name/build labels.
-- [x] Refreshed the web storefront's black/electric-blue identity.
-- [x] Added the MEGA UPDATE 10,000 roadmap and status boundaries.
+- [x] Existing repository preserved; work remains isolated from `main`.
+- [x] iOS branding updated to IPA PRIME and electric-blue accents.
+- [x] Catalog install URL model aligned with API field `installUrl`.
+- [x] Storefront identity refreshed.
+- [x] MEGA UPDATE 10,000 roadmap added.
+- [x] Free Apple ID / Personal Team signing architecture documented with explicit Apple platform boundaries and credential safety rules.
+
+## Free Apple ID Signing — current state
+- [x] Product direction selected: user-controlled Free Apple ID / Personal Team workflow.
+- [x] Security boundary documented: never collect Apple Account credentials, 2FA codes, private keys, or session cookies.
+- [x] Personal Team limitations documented.
+- [ ] Guided UI in web and iOS clients.
+- [ ] Local Mac/Xcode helper.
+- [ ] Signature and provisioning validation.
+- [ ] End-to-end tests on a real provisioned device.
 
 ## Existing but not re-certified by this update
 - [ ] Cloudflare deployment and R2 binding.
@@ -18,8 +25,8 @@ Updated in branch: `mega-update-10000`
 - [ ] IPA download and manifest installation on a provisioned device.
 
 ## Not implemented
-- [ ] Real cryptographic IPA signing engine.
-- [ ] Secure certificate vault and server-side key encryption.
+- [ ] Cryptographic IPA signing engine.
+- [ ] Secure signing job orchestration.
 - [ ] User registration, email login, recovery, roles, and 2FA.
 - [ ] Full admin dashboard and audit log.
 - [ ] Malware scanning, rate limiting, and comprehensive security tests.
@@ -27,4 +34,4 @@ Updated in branch: `mega-update-10000`
 - [ ] Full backup/restore and analytics suite.
 
 ## Test evidence
-The source updates were committed to the feature branch. GitHub Actions build/test results have not yet been observed, and no live Cloudflare deployment test has been run. Do not treat this update as production-ready until those checks pass.
+The documentation update is committed to the feature branch. No GitHub Actions build result or live Cloudflare deployment test has been observed for this change. Do not treat the project as production-ready until real signing and deployment checks pass.
