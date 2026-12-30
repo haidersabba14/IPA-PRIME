@@ -33,7 +33,8 @@ struct ContentView: View {
                 app.category.localizedCaseInsensitiveContains(searchText)
             let matchesCategory = selectedCategory == "All" || app.category == selectedCategory
             let matchesFavorites = !showFavorites || favoriteIDs.contains(app.id)
-            return matchesSearch && matchesCategory && matchesFavorites
+            let matchesRecent = !showRecent || recentIDs.contains(app.id)
+            return matchesSearch && matchesCategory && matchesFavorites && matchesRecent
         }
     }
 
@@ -162,11 +163,11 @@ struct ContentView: View {
 
     private var emptyState: some View {
         VStack(spacing: 10) {
-            Image(systemName: showFavorites ? "heart" : "square.grid.2x2")
+            Image(systemName: showFavorites ? "heart" : showRecent ? "clock.arrow.circlepath" : "square.grid.2x2")
                 .font(.system(size: 36)).foregroundStyle(electricBlue)
-            Text(showFavorites ? "No favorites yet" : "Your library is empty")
+            Text(showFavorites ? "No favorites yet" : showRecent ? "No recent apps" : "Your library is empty")
                 .font(.headline)
-            Text(showFavorites ? "Tap the heart on an app to save it here." : "Apps published by the administrator will appear here.")
+            Text(showFavorites ? "Tap the heart on an app to save it here." : showRecent ? "Apps you open will appear here." : "Apps published by the administrator will appear here.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Refresh library") { Task { await loadApps() } }
                 .buttonStyle(.borderedProminent).padding(.top, 5)
