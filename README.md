@@ -20,7 +20,7 @@ IPA PRIME is an unsigned IPA catalog and download library. It contains a respons
 - iPhone Safari Add to Home Screen guidance.
 
 ## Admin tools
-- Admin-token protected panel. The token is kept in the current page only and is not persisted in local storage.
+- Password-protected admin panel. The password is sent over HTTPS in a custom request header and is not persisted in local storage.
 - Upload IPA files with app metadata.
 - Edit app name, category, version, icon, description, and optional HTTPS manifest URL.
 - Hide/show apps without deleting them.
@@ -39,7 +39,7 @@ IPA PRIME is an unsigned IPA catalog and download library. It contains a respons
 - Cloudflare Pages Functions API.
 - R2-backed IPA object storage and JSON catalog.
 - Public catalog hides apps marked invisible.
-- Admin API protected by the ADMIN_TOKEN secret.
+- Admin API protected by the ADMIN_PASSWORD secret.
 - Security headers and Content Security Policy.
 - Automated Node tests for public/admin API behavior, uploads, metadata edits, deletion, storefront JavaScript syntax, and the PWA manifest.
 
@@ -55,7 +55,7 @@ IPA PRIME is an unsigned IPA catalog and download library. It contains a respons
 Required configuration:
 1. Create an R2 bucket named ipa-prime-apps.
 2. Bind it to Pages Functions as APPS_BUCKET.
-3. Add ADMIN_TOKEN as a Pages Secret. Never commit it.
+3. Add ADMIN_PASSWORD as a Pages Secret with the value you chose (h67). Never commit it.
 4. Redeploy after changing bindings or secrets.
 
 ## Local checks
