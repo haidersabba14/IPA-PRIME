@@ -1,11 +1,11 @@
-# HAIDER IPA for iOS
+# IPA PRIME for iOS
 
 Native SwiftUI iPhone and iPad app foundation. The interface includes:
 - Ready Apps catalog connected to the existing IPA-PRIME catalog API.
 - Search and manifest-based iOS installation action.
 - IPA, P12, and provisioning profile file selection.
 - Certificate area and security notices.
-- Black and gold appearance.
+- Black and electric blue appearance.
 
 ## Build
 
