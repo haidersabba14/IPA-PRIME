@@ -3,8 +3,8 @@ const json = (data, status = 200) => Response.json(data, { status, headers: { "c
 const CATEGORIES = new Set(["Social", "Games", "Utilities", "Customization", "Productivity", "Education", "Other"]);
 
 function authorized(request, env) {
-  const supplied = request.headers.get("authorization") || "";
-  return !!env.ADMIN_TOKEN && supplied === "Bearer " + env.ADMIN_TOKEN;
+  const supplied = request.headers.get("x-admin-password") || "";
+  return !!env.ADMIN_PASSWORD && supplied === env.ADMIN_PASSWORD;
 }
 function formatBytes(bytes) {
   if (!bytes) return "0 B";
