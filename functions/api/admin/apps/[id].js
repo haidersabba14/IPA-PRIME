@@ -10,7 +10,9 @@ async function getCatalog(env) {
 export async function onRequestPatch({ request, env, params }) {
   if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401);
   if (!env.APPS_BUCKET) return json({ error: "R2 storage is not connected" }, 503);
-  const updates = await request.json();
+  let updates;
+  try { updates = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+  if (!updates || typeof updates !== "object" || Array.isArray(updates)) return json({ error: "Invalid update payload" }, 400);
   const catalog = await getCatalog(env);
   const app = (catalog.apps || []).find(item => item.id === params.id);
   if (!app) return json({ error: "App not found" }, 404);
