@@ -15,7 +15,7 @@ struct ContentView: View {
     @State private var loading = false
     @State private var errorMessage: String?
 
-    private let gold = Color(red: 0.86, green: 0.68, blue: 0.30)
+    private let electricBlue = Color(red: 0.20, green: 0.55, blue: 1.0)
     private let catalogURL = URL(string: "https://ipa-prime.pages.dev/api/apps")!
 
     var body: some View {
@@ -42,7 +42,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .tint(gold)
+        .tint(electricBlue)
         .task { await loadApps() }
         .fileImporter(isPresented: $showingIPAImporter, allowedContentTypes: [.data], allowsMultipleSelection: false) { result in
             selectedIPA = try? result.get().first
@@ -61,13 +61,13 @@ struct ContentView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Image(systemName: "shield.lefthalf.filled").foregroundStyle(gold).font(.title2)
-                Text("HAIDER IPA").font(.system(size: 25, weight: .black, design: .rounded))
+                Image(systemName: "shield.lefthalf.filled").foregroundStyle(electricBlue).font(.title2)
+                Text("IPA PRIME").font(.system(size: 25, weight: .black, design: .rounded))
                 Spacer()
                 Text("BETA").font(.caption2.bold()).padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(gold.opacity(0.16)).foregroundStyle(gold).clipShape(Capsule())
+                    .background(electricBlue.opacity(0.16)).foregroundStyle(electricBlue).clipShape(Capsule())
             }
-            Text("Your apps. Your certificate. Your control.")
+            Text("Your apps. Your library. Your control.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 18)
@@ -81,7 +81,7 @@ struct ContentView: View {
             }
             .padding(12).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 13))
             .padding(.horizontal)
-            if loading { ProgressView("Loading catalog…").tint(gold).padding(.top, 30) }
+            if loading { ProgressView("Loading catalog…").tint(electricBlue).padding(.top, 30) }
             else if apps.isEmpty {
                 emptyState("square.grid.2x2", title: "No apps available", detail: "The catalog is empty or temporarily unreachable. Add authorized IPA entries to the connected catalog.")
             } else {
@@ -89,8 +89,8 @@ struct ContentView: View {
                     LazyVStack(spacing: 10) {
                         ForEach(apps.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) }) { app in
                             HStack(spacing: 13) {
-                                RoundedRectangle(cornerRadius: 12).fill(gold.opacity(0.14)).frame(width: 48, height: 48)
-                                    .overlay(Image(systemName: "app.fill").foregroundStyle(gold).font(.title3))
+                                RoundedRectangle(cornerRadius: 12).fill(electricBlue.opacity(0.14)).frame(width: 48, height: 48)
+                                    .overlay(Image(systemName: "app.fill").foregroundStyle(electricBlue).font(.title3))
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(app.name).font(.headline)
                                     Text("\(app.category) • v\(app.version)").font(.caption).foregroundStyle(.secondary)
@@ -126,7 +126,7 @@ struct ContentView: View {
                 fileRow("P12 certificate", value: selectedCertificate?.lastPathComponent, action: { showingCertificateImporter = true })
                 fileRow("Provisioning profile", value: selectedProfile?.lastPathComponent, action: { showingProfileImporter = true })
                 Label("Never upload private keys or passwords to a public repository.", systemImage: "lock.fill")
-                    .font(.caption).foregroundStyle(gold).padding(.top, 6)
+                    .font(.caption).foregroundStyle(electricBlue).padding(.top, 6)
                 Text("Signing engine: not configured").font(.caption.bold()).foregroundStyle(.secondary)
                     .padding().frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.white.opacity(0.05)).clipShape(RoundedRectangle(cornerRadius: 12))
@@ -144,7 +144,7 @@ struct ContentView: View {
     private func fileRow(_ title: String, value: String?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Image(systemName: "doc.badge.plus").foregroundStyle(gold)
+                Image(systemName: "doc.badge.plus").foregroundStyle(electricBlue)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).foregroundStyle(.primary).fontWeight(.semibold)
                     Text(value ?? "Choose file").font(.caption).foregroundStyle(.secondary)
@@ -157,7 +157,7 @@ struct ContentView: View {
 
     private func emptyState(_ symbol: String, title: String, detail: String) -> some View {
         VStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 34)).foregroundStyle(gold)
+            Image(systemName: symbol).font(.system(size: 34)).foregroundStyle(electricBlue)
             Text(title).font(.headline)
             Text(detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }.padding(28)
