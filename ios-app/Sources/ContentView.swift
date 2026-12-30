@@ -254,7 +254,7 @@ private struct AppDetailView: View {
             }
             if let manifest = app.manifestURL {
                 Link(destination: URL(string: "itms-services://?action=download-manifest&url=\(manifest.absoluteString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
-                    Label("Install on device", systemImage: "iphone")
+                    Label("Install signed app", systemImage: "iphone")
                 }.font(.caption.weight(.semibold))
             }
             Text("Downloading an IPA does not bypass Apple's signing or installation requirements.")
