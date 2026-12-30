@@ -94,4 +94,4 @@ A phase may be called complete only after:
 - GitHub Actions builds and packages the iOS companion as an unsigned IPA.
 
 ## Current verification status
-No end-to-end deployment or signing test is claimed by this document. The current branch's CI build and subsequent functional/security tests must be reviewed before release.
+No end-to-end deployment test is claimed. The current branch's CI jobs remain unconfirmed; review successful tests, the unsigned IPA artifact, and production functional/security checks before release.
